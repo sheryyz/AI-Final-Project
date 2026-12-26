@@ -1,5 +1,5 @@
 # Windows PowerShell. Run from this checkout with .\run.ps1 -Mode all
-param([ValidateSet('tracking','demo','all','full','replay','test','video')][string]$Mode='tracking',
+param([ValidateSet('tracking','demo','all','full','replay','test','video','tune','reconnect','support')][string]$Mode='tracking',
       [ValidateSet('CPU','GPU')][string]$Device='CPU',
       [ValidateSet('0002','0006','0007','0008','0010','0013','0014','0016','0018')]
       [string[]]$Sequences=@('0002','0014'),
@@ -25,6 +25,24 @@ try {
         return
     }
     Invoke-ProjectPython scripts/fetch_tracking.py
+    if ($Mode -eq 'tune') {
+        Invoke-ProjectPython -m vehicle.snapshot restore-dev
+        Invoke-ProjectPython -m vehicle.reconnect_experiment tune --jobs 2
+        return
+    }
+    if ($Mode -eq 'reconnect') {
+        Invoke-ProjectPython -m vehicle.snapshot restore
+        Invoke-ProjectPython -m vehicle.reconnect_experiment validate --jobs 2
+        Invoke-ProjectPython -m vehicle.reconnect_audit
+        Invoke-ProjectPython -m vehicle.reconnect_plot
+        return
+    }
+    if ($Mode -eq 'support') {
+        Invoke-ProjectPython -m vehicle.snapshot restore-dev
+        Invoke-ProjectPython -m vehicle.snapshot restore
+        Invoke-ProjectPython -m vehicle.gap_support
+        return
+    }
     if ($Mode -in @('full','replay')) {
         if ($Mode -eq 'full') {
             $options = @('--sequences','val','--jobs',"$Jobs")

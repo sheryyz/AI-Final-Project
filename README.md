@@ -4,7 +4,25 @@
 
 [九段实验分析](knowledge/VALIDATION.md) · [交互分析页](outputs/figures/validation.html) · [算法与评测口径](knowledge/METHOD.md) · [项目进度](knowledge/STATE.md)
 
-## 同屏对比视频
+## 新增车辆重连实验
+
+**[26 秒重连对照](outputs/demo/reconnect_support.mp4)** · [首轮三项组合视频](outputs/demo/reconnect.mp4) · [实验记录与复现](knowledge/RECONNECT.md) · [首轮 11 组结果](outputs/results/reconnect_val/summary.csv) · [补充实验结果](outputs/results/gap_support_val/summary.csv)
+
+在相同 YOLOX-S 分块候选上，加入低分框辅助续接、卡尔曼运动约束和动态轨迹保留。先在 12 段开发集上冻结参数，再用 9 段验证集评测。查看首轮结果后，另做一项探索性实验，在失联后仅保留运动预测的正向加分。以下均为九段合并结果。
+
+| 方案 | HOTA ↑ | IDF1 ↑ | 换号 ↓ | 断轨 ↓ | 误报 ↓ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 原版 C-TWiX | 65.30 | 80.03 | 54 | 179 | 280 |
+| 旧版 Gate + Adaptive | 65.11 | 79.27 | 53 | 179 | 280 |
+| 首轮三项组合，输出续接框 | 66.98 | 80.51 | 49 | 127 | 411 |
+| 补充实验，仅输出高分框 | 65.45 | 80.00 | 35 | 179 | 280 |
+| 补充实验，输出续接框 | 67.33 | 81.51 | 39 | 128 | 406 |
+
+补充实验输出续接框时，比原版多 395 次命中、少 15 次换号，也多 126 次误报。仅输出高分框时，低分框只更新内部状态。补充规则在开发集上比首轮多 8 次换号，仍需在新场景检验。原来的九段检测表格和演示视频保持不变。
+
+![首轮三项跟踪改动和对照实验](outputs/figures/reconnect_ablation.png)
+
+## 早期同屏对比视频
 
 **[43 秒答辩版](outputs/demo/defense_comparison.mp4)** · [39 秒原速完整序列](outputs/demo/0008_comparison.mp4) · [讲解时间点和重建步骤](knowledge/VIDEO.md) · [逐帧记录](outputs/demo/comparison_frames.csv)
 
@@ -48,6 +66,9 @@
 | `tracking` | 准备作者权重、PermaTrack 框和标注，跑完整 9 段验证集、5 种跟踪配置及身份切换诊断。无需原图。 |
 | `demo` | 读取 KITTI 原图，比较 YOLOX-S 整图与分块，对两套检测各跑 5 种跟踪配置。将组合方法渲染成带框、编号和历史轨迹的视频。 |
 | `video` | 从九段实验结果和 0007、0008 原图生成并校验两段同屏视频。先用 `.\scripts\setup.ps1 -Video` 安装编码器，详见[视频说明](knowledge/VIDEO.md)。 |
+| `tune` | 读取开发集的分块预测，在 12 段共 5,027 帧上比较 8 组候选与原版，按预设规则冻结参数。 |
+| `reconnect` | 使用仓库的冻结参数和九段预测执行 11 组跟踪实验，核查换号事件、输出框来源及分层计数，更新两张对照图。可跳过 `tune`。 |
+| `support` | 使用相同的冻结参数，在开发集和验证集复现失联后只保留正向运动加分的补充实验。 |
 | `all` | 保留早期用法，顺序运行 `tracking` 和 `demo`。九段自检测请用 `full`。 |
 | `test` | 运行单元测试。准备跟踪权重后可执行真实模型测试。 |
 
@@ -104,6 +125,8 @@
 | [outputs/figures](outputs/figures) | 消融对照、身份切换案例、检测精度召回率曲线 |
 | `outputs/runs/<实验>/<方法>/data/` | 重新运行后生成的逐帧 KITTI 轨迹文本 |
 | [comparison.py](src/vehicle/comparison.py) 与 [comparison_data.py](src/vehicle/comparison_data.py) | 同帧对齐、按标注查找检测与编号、放大和视频编码 |
+| [reconnect.py](src/vehicle/reconnect.py) 与 [motion.py](src/vehicle/motion.py) | 低分框辅助续接、卡尔曼运动约束与动态轨迹保留 |
+| [reconnect_experiment.py](src/vehicle/reconnect_experiment.py) 与 [reconnect_audit.py](src/vehicle/reconnect_audit.py) | 开发集选型、九段对照、标注车辆换号前后的区间核查 |
 | [outputs/demo](outputs/demo) | 答辩版、0008 原速同屏版、逐帧记录、预览图和早期 0002、0014 分块演示 |
 
 ## 来源与使用范围

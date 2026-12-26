@@ -1,0 +1,14 @@
+{
+  "sequence": "0005",
+  "split": "training_minus_val",
+  "frames": 297,
+  "model": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+  "backend": "GPU",
+  "version": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "4.13.0",
+  "numpy": "2.3.3",
+  "tiled": "381768eda99291d177bf5c612d3be2b6a74e1c5a8c7fa46b4ecb23ff970c78d2",
+  "width": 1242,
+  "height": 375,
+  "boxes": 2291
+}

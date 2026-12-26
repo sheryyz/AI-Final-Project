@@ -1,4 +1,5 @@
-"""Verify both defense videos locally. Run after rendering, without re-encoding."""
+"""Verify the defense videos locally. Run after rendering, without re-encoding."""
+import argparse
 from pathlib import Path
 import re
 import struct
@@ -120,5 +121,11 @@ def verify(path, scenes):
 
 
 if __name__ == "__main__":
-    for name, sections in VIDEOS.items():
-        verify(DEMO / name, sections)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reconnect", action="store_true", help="Check both tracking case reels")
+    if parser.parse_args().reconnect:
+        verify(DEMO / "reconnect.mp4", ((10, "case"), (20, "case"), (26, "summary")))
+        verify(DEMO / "reconnect_support.mp4", ((10, "case"), (20, "case"), (26, "summary")))
+    else:
+        for name, sections in VIDEOS.items():
+            verify(DEMO / name, sections)

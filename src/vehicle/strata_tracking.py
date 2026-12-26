@@ -104,8 +104,8 @@ def _check(counts, reference):
         raise ValueError(f"{key}: TP, FN, IDSW {actual} disagree with TrackEval {expected}")
 
 
-def analyze(source):
-    run = f"{source}_val"
+def analyze(source, *, run=None, methods=METHODS):
+    run = run or f"{source}_val"
     folder = OUTPUT / "runs" / run
     refs = {}
     for name in ("sequences.csv", "summary.csv"):
@@ -115,11 +115,11 @@ def analyze(source):
                     raise ValueError(f"Unexpected source or split in {run}/{name}")
                 refs[row["method"], row["sequence"]] = row
     dataset = Kitti2DBox({"GT_FOLDER": str(folder / "gt"), "TRACKERS_FOLDER": str(folder),
-                         "TRACKERS_TO_EVAL": list(METHODS), "CLASSES_TO_EVAL": ["car"],
+                         "TRACKERS_TO_EVAL": list(methods), "CLASSES_TO_EVAL": ["car"],
                          "PRINT_CONFIG": False, "SPLIT_TO_EVAL": "subset"})
     if dataset.seq_lengths != lengths("val"):
         raise ValueError(f"{run} did not use the complete validation split")
-    for method in METHODS:
+    for method in methods:
         combined = {group: Counter() for group in GROUPS}
         for seq in dataset.seq_list:
             raw = dataset.get_raw_seq_data(method, seq)

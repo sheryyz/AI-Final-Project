@@ -8,3 +8,4 @@
 - 推送目标为 `https://github.com/sheryyz/AI-Final-Project`。使用普通快进推送，检查远端，避免覆盖同学的工作。大数据、第三方权重、用户信息与凭据不提交。以远端分支实际 SHA 核实发布状态。
 - 实际改动后更新 `knowledge/STATE.md`，记下验证命令、输出路径、已知限制和剩余工作。
 - 九段自检测的主要结果是 `detection_val`、`yolox_val`、`tiled_val` 和 `strata`。后缀含 0002 或 0014 的早期 CPU 实验分开保留。仓库 `outputs/predictions/` 只含我们计算的预测和配置摘要。使用 `.\run.ps1 -Mode replay` 可重放评测，改动检测器之后应运行 `-Mode full`，避免覆盖基准快照。
+- 新跟踪实验见 [车辆重连记录](knowledge/RECONNECT.md)。`-Mode tune` 在 training_minus_val 上选型，`-Mode reconnect` 用冻结参数重放九段。区分 `state_only` 和 `full` 的输出框口径，旧版 `both` 始终指 Gate + Adaptive。原有 43 秒视频使用旧版。

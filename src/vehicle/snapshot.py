@@ -1,12 +1,49 @@
-"""Copy only the nine validated pairs of YOLOX-S predictions and their provenance."""
+"""Copy reproducible prediction snapshots between the checkout and local caches."""
 import argparse
 from hashlib import sha256
+import json
 import shutil
 
 from .full_detection import DIRECTORY, cached, paths_for
+from . import dev_detection
 from .kitti import OUTPUT, lengths
 
 SNAPSHOT = OUTPUT / "predictions"
+
+
+def development(action):
+    """Tiled only, no validation IDs. Never replace differing local predictions."""
+    seqs = lengths(dev_detection.SPLIT)
+    if len(seqs) != 12 or seqs.keys() & lengths().keys():
+        raise ValueError("Expected twelve disjoint development sequences")
+    files = [p for s in seqs for p in dev_detection.paths_for(s)]
+    target = SNAPSHOT / "reconnect_dev"
+    if action == "export-dev":
+        check_dev(seqs)
+    pairs = []
+    for local in files:
+        saved = target / local.name
+        a, b = (local, saved) if action == "export-dev" else (saved, local)
+        if not a.is_file():
+            raise FileNotFoundError(a)
+        if action == "restore-dev" and b.exists():
+            same = (json.loads(a.read_bytes()) == json.loads(b.read_bytes())
+                    if a.suffix == ".json" else a.read_bytes() == b.read_bytes())
+            if not same:
+                raise ValueError(f"Different predictions at {b}, keeping your run")
+        pairs.append((a, b))
+    for a, b in pairs:
+        b.parent.mkdir(exist_ok=True, parents=True)
+        if action == "export-dev" or not b.exists():
+            shutil.copyfile(a, b)
+    if action == "restore-dev":
+        check_dev(seqs)
+    print(f"{action}: verified {len(seqs)} tiled sequences, {sum(seqs.values())} frames")
+
+
+def check_dev(seqs):
+    if len({dev_detection.verify(s, n) for s, n in seqs.items()}) != 1:
+        raise ValueError("Mixed development backends")
 
 
 def transfer(action):
@@ -40,5 +77,9 @@ def validate(seqs):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("export", "restore"))
-    transfer(parser.parse_args().action)
+    parser.add_argument("action", choices=("export", "restore", "export-dev", "restore-dev"))
+    action = parser.parse_args().action
+    if action.endswith("-dev"):
+        development(action)
+    else:
+        transfer(action)

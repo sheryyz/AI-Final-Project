@@ -1,0 +1,3 @@
+source,split,method,sequence,frames,HOTA,DetA,AssA,LocA,IDF1,MOTA,IDSW,Frag,CLR_TP,CLR_FP,CLR_FN,tracks_created,weak_matches,weak_emitted,dormant_recoveries,motion_changes
+tiled,val,support,COMBINED_SEQ,2981,67.325,63.607,72.0405,83.986,81.5136,74.9636,39,128,6104,406,1445,236,931,931,2,489
+tiled,val,support_state,COMBINED_SEQ,2981,65.4515,60.4228,71.4785,84.6793,79.997,71.4532,35,179,5709,280,1840,236,931,0,2,489

@@ -1,0 +1,26 @@
+{
+  "split": "training_minus_val",
+  "method": "w25_m100_l18",
+  "policy": {
+    "low": 0.25,
+    "motion": 1.0,
+    "lifetime": 18,
+    "emit": true
+  },
+  "rule": "Prefer HOTA>=base, IDF1>=base, IDSW<base. Maximize HOTA + 0.5*IDF1 - 5*IDSW/max(1,baseline_IDSW), then minimize FP. Stable grid order.",
+  "sequences": {
+    "0000": 154,
+    "0001": 447,
+    "0003": 144,
+    "0004": 314,
+    "0005": 297,
+    "0009": 803,
+    "0011": 373,
+    "0012": 78,
+    "0015": 376,
+    "0017": 145,
+    "0019": 1059,
+    "0020": 837
+  },
+  "summary_sha256": "61ab2b86b0e2cbc17e83244674cf991d891cb31edab789eeecb711c80ac58a1e"
+}

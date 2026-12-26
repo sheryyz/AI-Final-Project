@@ -1,0 +1,8 @@
+{
+  "low": 0.25,
+  "motion": 1.0,
+  "lifetime": 18,
+  "emit": true,
+  "gap_support": true,
+  "exploratory": true
+}

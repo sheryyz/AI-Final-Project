@@ -33,5 +33,10 @@ outputs/demo/*
 !outputs/demo/defense_comparison.mp4
 !outputs/demo/defense_comparison.jpg
 !outputs/demo/comparison_frames.csv
+!outputs/demo/reconnect.mp4
+!outputs/demo/reconnect.jpg
+!outputs/demo/reconnect_frames.csv
+!outputs/demo/reconnect_support.mp4
+!outputs/demo/reconnect_support_frames.csv
 /车辆检测与跟踪论文调研.md
 /knowledge/LOCAL.md
