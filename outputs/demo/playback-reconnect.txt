@@ -1,0 +1,19 @@
+KITTI 车辆跟踪优化
+
+首轮三项组合视频为 outputs/demo/reconnect.mp4，补充实验视频为 outputs/demo/reconnect_support.mp4。两段各 26 秒，从项目根目录打开视频。
+两张对比图位于 outputs/figures。详细方法和结果见 knowledge/RECONNECT.md。
+
+同一批分块检测候选，9 段验证集共 2,981 帧。
+原版 C-TWiX    HOTA 65.30    IDF1 80.03    换号 54 次    误报 280 次
+旧版 Gate + Adaptive    HOTA 65.11    IDF1 79.27    换号 53 次    误报 280 次
+三项改动，仅输出高分框    HOTA 65.10    IDF1 78.89    换号 45 次    误报 280 次
+三项改动，输出续接框    HOTA 66.98    IDF1 80.51    换号 49 次    误报 411 次
+补充实验，仅输出高分框    HOTA 65.45    IDF1 80.00    换号 35 次    误报 280 次
+补充实验，输出续接框    HOTA 67.33    IDF1 81.51    换号 39 次    误报 406 次
+
+补充规则在看过首轮验证数据后提出，需在新场景再验证。本包只含展示与实验材料。源码和预测快照见 GitHub 对应版本。
+https://github.com/sheryyz/AI-Final-Project/tree/5b77a4c6c1e63b866346146e4ed19ee7870dca82
+
+KITTI 图像由 A. Geiger、P. Lenz、R. Urtasun 等提供。视频和预览经过缩放、裁剪、降速及标注，按 CC BY-NC-SA 3.0 同许可共享，限非商业使用。
+https://www.cvlibs.net/datasets/kitti/
+https://creativecommons.org/licenses/by-nc-sa/3.0/

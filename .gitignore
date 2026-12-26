@@ -38,5 +38,16 @@ outputs/demo/*
 !outputs/demo/reconnect_frames.csv
 !outputs/demo/reconnect_support.mp4
 !outputs/demo/reconnect_support_frames.csv
-/车辆检测与跟踪论文调研.md
+!outputs/demo/0002.jpg
+!outputs/demo/0002.mp4
+!outputs/demo/0014.jpg
+!outputs/demo/0014.mp4
+!outputs/demo/stills/
+!outputs/demo/playback-*.txt
+!outputs/delivery/
+outputs/delivery/*
+!outputs/delivery/README.md
+!outputs/delivery/KITTI车辆检测与多目标跟踪_组内交接.docx
+!outputs/delivery/KITTI车辆检测与多目标跟踪_组内交接.pdf
+!outputs/delivery/tracking-results.zip
 /knowledge/LOCAL.md

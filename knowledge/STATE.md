@@ -4,6 +4,9 @@
 
 ## 当前进度
 
+- 2026-12-26 完成交接归档。先读[组内材料索引](../outputs/delivery/README.md)和[完成情况](PROGRESS.md)。10 页 Word 与 PDF、[在线分享页](https://kitti-brief-04ccceb81f924f72.stableanvil64.chatgpt.site/)的[离线副本](../outputs/figures/share/index.html)、[调研笔记](../车辆检测与跟踪论文调研.md)、8 个视频和 13 张同屏截图均可从仓库获取。实验版本固定在 `5b77a4c`，未更改算法和指标。正式报告与 PPT 由组员继续完成。
+- [逐帧结果包](../outputs/delivery/tracking-results.zip)含 359 份自主检测轨迹、45 份作者框实验的编号表、118 份 TrackEval 报表和 4 份早期 CPU 预测。归档时已核对 59 组运行的逐段和汇总指标，验证 ZIP CRC 与内部文件。未包含原图、原始标注、第三方模型和本机配置。再次核查可执行 `.\run.ps1 -Mode test`、`python scripts/verify_outputs.py --full --videos`、`python scripts/verify_comparison.py` 及 `python scripts/verify_comparison.py --reconnect`。本次 61 项测试和 8 段视频回读通过。
+
 - 最新进展见[车辆重连实验](RECONNECT.md)。固定 YOLOX-S 分块检测，低分辅助续接、运动一致性和动态保留已完成。开发集为 12 段、5,027 帧。按预设规则选定 `w25_m100_l18`，首轮 11 组使用九段原有预测，结果在 [reconnect_val](../outputs/results/reconnect_val)。`full` 的 HOTA 66.9790，IDF1 80.5058，换号 49，误报 411。原版分别为 65.3007、80.0266、54、280。
 - 查看首轮结果后又做了[补充实验](../outputs/results/gap_support_val)，失联后只允许运动加分，没改冻结参数。`support` 为 67.3250、81.5136、39、406，`support_state` 为 65.4515、79.9970、35、280。两者输出框不同。开发集补充方案换号 104 次，首轮 96 次。该改法需在新场景验证。视频见[首轮](../outputs/demo/reconnect.mp4)和[补充实验](../outputs/demo/reconnect_support.mp4)，均为 26 秒。
 - `.\run.ps1 -Mode tune`、`-Mode reconnect`、`-Mode support` 分别用于开发集选型、首轮验证和复跑补充实验。已通过 61 项测试、主实验 1,760 行分层和 609 次换号事件核查，补充实验逐帧高分框与原版对齐。新视频可用 `python scripts/verify_comparison.py --reconnect` 核验。旧版 43 秒答辩视频中的改进方法仍是 Gate + Adaptive。
@@ -19,7 +22,7 @@
 
 - 课程为《人工智能原理与技术》，截图要求在 2027 年 1 月 10 日之前小组提交。选择课程第 1 题的第二个讨论方案，完成 KITTI 车辆检测 + 多目标跟踪，留给组员撰写报告与 PPT。选题笔记中的其余论文和轨迹预测不在当前范围。
 - 以 C-TWiX 为主，复现预训练推理及 KITTI Car 验证集评测。Gate 和 Adaptive 属于关联阶段的课程改动，分开和组合评估。未重新训练，未跑隐藏测试集。跟踪运行在 CPU 上，演示采用提前渲染的视频。
-- 保持 Windows 项目自包含。原图、缓存、权重、本地环境和逐帧输出均留在项目目录下。Git 中保留源码、脚本、说明、结果 CSV、图表、预测快照、两段早期演示和四段同屏对照。没有上传原始数据、权重或机器凭据的需要。
+- 保持 Windows 项目自包含。原图、缓存、权重、本地环境和运行目录留在项目目录下。Git 中保留源码、脚本、说明、结果 CSV、图表、预测快照、逐帧结果包、四段早期演示和四段同屏对照。没有上传原始数据、权重或机器凭据的需要。
 
 ## 历史记录 · 作者框复现和早期两段 CPU 演示
 

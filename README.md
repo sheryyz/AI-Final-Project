@@ -1,5 +1,9 @@
 # KITTI 道路场景车辆检测与多目标跟踪
 
+**组内交接**　[预览 10 页 PDF](outputs/delivery/KITTI车辆检测与多目标跟踪_组内交接.pdf)　[下载 Word](outputs/delivery/KITTI车辆检测与多目标跟踪_组内交接.docx?raw=1)　[项目完成情况](knowledge/PROGRESS.md)　[全部材料索引](outputs/delivery/README.md)
+
+需要答辩素材可直接查看 [8 段视频](outputs/demo/)和[13 张截图](outputs/demo/stills/)。要复核每帧的编号，请[下载跟踪结果包](outputs/delivery/tracking-results.zip?raw=1)。也可[下载完整仓库](https://github.com/sheryyz/AI-Final-Project/archive/refs/heads/main.zip)，在本地打开 `outputs/figures/share/index.html` 阅读组内分享页。
+
 给定一段行车视频，先逐帧找出车辆，再为跨帧出现的同一辆车分配持续的编号。项目对应《人工智能原理与技术》第 1 题。采用 [TWiX 原论文](https://www.sciencedirect.com/science/article/pii/S0031320324009208) 的 C-TWiX 方法，复现 KITTI Car 验证集上的推理和评测，另接入 YOLOX-S 从原图检测。均使用公开预训练权重，Windows x64 CPU 可运行。
 
 [九段实验分析](knowledge/VALIDATION.md) · [交互分析页](outputs/figures/validation.html) · [算法与评测口径](knowledge/METHOD.md) · [项目进度](knowledge/STATE.md)
@@ -77,7 +81,7 @@
 - 只看一段用 `.\run.ps1 -Mode demo -Sequences '0002'`。可用 `.\run.ps1 -Mode all -ReuseDetections` 复用早期两段独立的 CPU 缓存。
 - 默认演示序列为 `0002` 和 `0014`。下载脚本按需读取 KITTI ZIP 内的指定帧，校验大小和 CRC，中断后可重跑。网络限制下可选 `-Direct` 直连图像服务器，`-Jobs 12` 调整图像下载并发。首次在线安装可用 `.\scripts\setup.ps1 -IndexUrl https://pypi.tuna.tsinghua.edu.cn/simple`。
 - 解释器、依赖、缓存、原始数据和结果分别写入 `.tools/`、`.venv/`、`.cache/`、`data/`、`outputs/`。环境为 Python 3.12.10、PyTorch 2.6.0、OpenCV 4.13、TrackEval 1.3.0。直接运行 Python 模块前先执行 `. .\scripts\env.ps1`，只影响当前 PowerShell 进程。
-- 九段离线包附带 Python 安装包、依赖安装包、九段原图、预测和权重。解压至短路径后运行 `.\scripts\setup.ps1 -Offline`，再执行 `.\run.ps1 -Mode replay`。普通源码 ZIP 和 Git 仓库需先联网获取依赖。
+- 历史九段离线包只覆盖早期实验。当前 GitHub 下载版包含预测、结果和交接材料，首次复跑仍需联网获取依赖、标注及权重。只读文档和本地播放视频无需安装环境。
 - 执行 `. .\scripts\env.ps1` 和 `python scripts/verify_outputs.py --full` 校验全量表、分组分母、PR 曲线积分、身份切换及配对明细。有原图时可加 `--inputs` 核对 PNG 与缓存。有完整的两段 CPU 演示时可加 `--videos` 逐帧回读四段视频。
 
 ## 复现与两项关联改动
@@ -127,7 +131,8 @@
 | [comparison.py](src/vehicle/comparison.py) 与 [comparison_data.py](src/vehicle/comparison_data.py) | 同帧对齐、按标注查找检测与编号、放大和视频编码 |
 | [reconnect.py](src/vehicle/reconnect.py) 与 [motion.py](src/vehicle/motion.py) | 低分框辅助续接、卡尔曼运动约束与动态轨迹保留 |
 | [reconnect_experiment.py](src/vehicle/reconnect_experiment.py) 与 [reconnect_audit.py](src/vehicle/reconnect_audit.py) | 开发集选型、九段对照、标注车辆换号前后的区间核查 |
-| [outputs/demo](outputs/demo) | 答辩版、0008 原速同屏版、逐帧记录、预览图和早期 0002、0014 分块演示 |
+| [outputs/demo](outputs/demo) | 四段同屏对比、逐帧记录、答辩截图和早期 0002、0014 的整图及分块演示 |
+| [outputs/delivery](outputs/delivery) | 交接文档、逐帧结果压缩包和面向组员的材料索引 |
 
 ## 来源与使用范围
 
