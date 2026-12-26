@@ -1,0 +1,4 @@
+source,sequence,frames,gt,tp,fp,fn,score_floor,threshold,precision,recall,AP50
+permatrack,0002,233,1000,971,8,29,0.1,0.5,99.1828,97.1,97.0236
+yolox,0002,233,1000,208,9,792,0.1,0.5,95.8525,20.8,40.1308
+tiled,0002,233,1000,375,10,625,0.1,0.5,97.4026,37.5,66.3233
