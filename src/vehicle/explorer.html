@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KITTI 验证集 · 车辆检测与跟踪</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152e40;--muted:#52687a;--line:#d9e2e7;--a:#036a60;--b:#66469b;--light:#f1f5f6}
+body{margin:0;background:var(--light);color:var(--ink);font:14px/1.5 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,.head{width:min(1200px,96%);margin:auto}
+header{background:#132e40;color:white}
+.head,.bar,.line,.pair,.controls,.config,.legend{display:flex;align-items:center;gap:12px}
+.head{padding:20px 0;gap:18px}
+h1,h2,p{margin:0}
+h1{font-size:25px;letter-spacing:.04em}
+h2{font-size:18px;line-height:1.4}
+.brand{color:#7be0ce;font-size:11px;font-weight:700;letter-spacing:.19em}
+.spacer{flex:1}
+header label,#coverage{color:#cee1e8}
+select,button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:7px;background:white;padding:7px 10px}
+select{min-width:0}
+button:hover,select:hover{border-color:#7994a6}
+:focus-visible{outline:3px solid #0d8ece;outline-offset:2px}
+#sequence{background:#203f53;color:white;border-color:#55717e;font-weight:600}
+main{padding:20px 0 32px}
+section,aside{border:1px solid var(--line);background:white;border-radius:14px;padding:20px 22px;min-width:0}
+.bar{justify-content:space-between;flex-wrap:wrap}
+.preset{display:flex;gap:7px}
+.preset button{font-size:13px;color:#294c60;padding:5px 10px}
+.controls{gap:28px;margin:16px 0}
+.config{flex:1;min-width:0;gap:8px}
+.config select{flex:1;padding:9px 6px}
+.tag{font-size:13px;display:inline-grid;place-items:center;height:25px;width:25px;border-radius:6px;background:var(--a);color:white;font-weight:700;flex-shrink:0}
+.tag.b{background:var(--b)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);padding-top:14px}
+.kpi:not(:first-child){border-left:1px solid var(--line);padding-left:20px}
+.kpi>span,small,.hint,.legend,footer{font-size:12px;color:var(--muted)}
+.kpi b,.kpi strong{font-size:clamp(17px,1.7vw,22px);font-weight:650;display:block;letter-spacing:-.02em}
+.av,.kpi b{color:var(--a)}.bv,.kpi strong{color:var(--b)}
+.kpi i{font-size:11px;font-style:normal;vertical-align:middle;margin-right:7px;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(355px,1fr);gap:16px;margin:16px 0}
+.tabs{padding:3px;background:#edf2f5;border-radius:9px;display:flex;gap:2px}
+.tabs button{font-size:13px;color:var(--muted);background:none;border:none;padding:6px 9px}
+.tabs [aria-pressed="true"]{background:white;font-weight:650;color:var(--ink);box-shadow:0 1px 4px #1d455524}
+.matrix{display:grid;grid-template-columns:80px repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 12px}
+.axis{display:grid;place-content:center;text-align:center;font-size:13px;font-weight:600;min-height:40px}
+.axis small{display:block;font-size:11px;font-weight:400}
+.axis.side{text-align:left;justify-content:start}
+.cell{position:relative;text-align:center;padding:9px 0;line-height:1.4;min-height:66px;border:1px solid transparent;background:#f2f5f7}
+.cell b,.cell strong{display:block;font-size:16px;font-weight:650}
+.cell.winA{background:#daf1eb}.cell.winB{background:#ede7f7}
+.cell[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cell:hover{border-color:var(--ink)}
+.cell.low:after{position:absolute;content:"";height:6px;width:6px;border-radius:50%;background:#bb6310;top:6px;right:6px}
+.legend{gap:6px 12px;flex-wrap:wrap}
+.legend span:before,.pair-label:before{display:inline-block;content:"";width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--key)}
+.legend .small:before{border-radius:50%;width:7px;height:7px}
+.hint{margin-top:8px;line-height:1.7}
+aside{display:flex;flex-direction:column}
+#detailName{font-size:16px}
+.focus{color:var(--muted);font-size:13px;margin:5px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;border-bottom:1px solid #e5ecef;padding:6px 0}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td:not(:first-child){font-weight:600;width:26%}
+td:nth-child(2){color:var(--a)}td:nth-child(3){color:var(--b)}
+#note{margin-top:12px;border-radius:6px;background:#f1f6f8;font-size:13px;color:#3c586a;padding:9px 12px}
+#note.warn{background:#fff5df;color:#784815}
+.pair{width:100%;border-radius:5px;overflow:hidden;gap:0;height:18px;margin:14px 0 10px;background:var(--light)}
+.pair i{height:100%;background:var(--key)}
+.keys{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:13px}
+.pair-label b{margin-left:6px}
+#pairedName{font-size:13px;color:var(--muted)}
+footer{padding:14px 2px 0;line-height:1.9}
+@media(max-width:960px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .controls{gap:10px;flex-direction:column;align-items:stretch}
+ .head{gap:12px;flex-wrap:wrap}
+ .kpi:not(:first-child){padding-left:10px}
+}
+@media(max-width:670px){
+ main,.head{width:94%}
+ .head{padding:14px 0;gap:8px}
+ .head svg,header label{display:none}
+ .head>div:first-of-type{width:100%}
+ .spacer{display:none}
+ h1{font-size:21px}
+ h2{font-size:16px}
+ section,aside{padding:14px 12px}
+ .kpis{grid-template-columns:repeat(3,1fr);row-gap:13px}
+ .kpi:nth-child(4){border-left:0;padding-left:0}
+ .kpi b,.kpi strong{font-size:16px}
+ .config select,.tabs button{font-size:12px}
+ .config select{padding:8px 2px}
+ .matrix{grid-template-columns:56px repeat(4,minmax(0,1fr));gap:3px}
+ .cell b,.cell strong{font-size:clamp(11px,3.1vw,15px)}
+ .cell{min-height:53px;padding:9px 0 6px}
+ .axis{font-size:12px}.axis small{font-size:10px}
+ .tabs{width:100%}.tabs button{padding:6px 2px;flex:1;white-space:nowrap}
+ .keys{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:12px}
+}
+@media print{body{background:white}.preset{display:none}section,aside{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+<header>
+  <div class="head">
+    <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+      <rect x="1" y="1" width="44" height="44" rx="12" fill="#21485b"/>
+      <path d="M8 36 17 10M38 36 29 10" fill="none" stroke="#80decf" stroke-width="3"/>
+      <path d="M23 10v5m0 4v7m0 4v7" stroke="#fff" stroke-width="2.5"/>
+    </svg>
+    <div><div class="brand">KITTI CAR &nbsp; / &nbsp; C-TWiX</div><h1>车辆检测与跟踪实验</h1></div>
+    <div class="spacer"></div>
+    <label for="sequence">验证序列</label><select id="sequence"></select><span id="coverage"></span>
+  </div>
+</header>
+<main>
+  <noscript>请在浏览器中启用 JavaScript 以切换实验和查看分组结果。</noscript>
+  <section>
+    <div class="bar"><h2>实验对照</h2><div class="preset">
+      <button id="tiles">分块与整图</button><button id="track">关联改动与原版</button>
+    </div></div>
+    <div class="controls">
+      <div class="config"><span class="tag">A</span><select aria-label="A 检测输入" id="sa"></select><select aria-label="A 关联方法" id="ma"></select></div>
+      <div class="config"><span class="tag b">B</span><select aria-label="B 检测输入" id="sb"></select><select aria-label="B 关联方法" id="mb"></select></div>
+    </div>
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+  </section>
+  <div class="layout">
+    <section>
+      <div class="bar">
+        <h2>遮挡与车辆框高度</h2>
+        <div class="tabs" role="group" aria-label="分组指标">
+          <button data-mode="0">检测召回率</button>
+          <button data-mode="1">ID 切换次数</button>
+          <button data-mode="2">每千匹配切换</button>
+        </div>
+      </div>
+      <div id="matrix" class="matrix"></div>
+      <div class="legend">
+        <span style="--key:#87cbbb">上行 A 更优</span><span style="--key:#b6a2d8">下行 B 更优</span>
+        <span style="--key:#d9e2e7">持平或无可比值</span>
+        <span class="small" style="--key:#bb6310">样本不足 30</span>
+      </div>
+      <p class="hint" id="help"></p>
+    </section>
+    <aside aria-live="polite">
+      <h2 id="detailName"></h2>
+      <div id="sample" class="focus"></div>
+      <table><thead><tr><th>分组明细</th><th><span class="tag">A</span></th><th><span class="tag b">B</span></th></tr></thead>
+      <tbody id="details"></tbody></table>
+      <div id="note"></div>
+    </aside>
+  </div>
+  <section>
+    <div class="bar"><h2>相同标注下的分块与整图检出情况</h2><span id="pairedName"></span></div>
+    <div id="pair" class="pair" aria-hidden="true"></div>
+    <div id="keys" class="keys"></div>
+    <p class="hint">本图固定比较 YOLOX-S 的两种检测方式，跟随所选序列和分组。每个合格车辆标注在每一帧计一次。</p>
+  </section>
+  <footer>
+    <p>检测框置信度阈值为 0.50。AP50 为本项目的诊断值，按 IoU ≥ 0.50 和现有得分 ≥ 0.10 的候选框计算。HOTA 与 IDF1 均采用 0–100 标度。</p>
+    <p>跟踪采用 TrackEval 的 CLEAR 匹配。先对整帧进行匹配，再按当前帧标注的遮挡程度与原图框高分组。无有效分母显示 “—”。小样本标记仅用来提醒读者谨慎解读。</p>
+  </footer>
+</main>
+<script id="dataset" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("dataset").textContent);
+const all = "COMBINED_SEQ";
+const sources = {tiled:"YOLOX-S 分块", yolox:"YOLOX-S 整图", permatrack:"PermaTrack 作者框"};
+const methods = {baseline:"C-TWiX 原版", gate:"C-TWiX + Gate", adaptive:"C-TWiX + Adaptive", both:"Gate + Adaptive", iou:"相邻帧 IoU"};
+const occ = ["全部遮挡等级", "无遮挡", "部分遮挡", "严重遮挡"];
+const sizes = ["全部高度", "小框", "中框", "大框"];
+const intervals = ["原图像素", "h < 40", "40 ≤ h < 80", "h ≥ 80"];
+const tabs = Array.from(document.querySelectorAll("[data-mode]"));
+const seqs = Object.keys(data).filter(s => s !== all).sort();
+$("sequence").add(new Option("全部 " + seqs.length + " 段汇总", all));
+for (const s of seqs) $("sequence").add(new Option("序列 " + s, s));
+for (const side of ["a","b"]) {
+  for (const [k,v] of Object.entries(sources)) $("s"+side).add(new Option(v,k));
+  for (const [k,v] of Object.entries(methods)) $("m"+side).add(new Option(v,k));
+}
+let selected = 0, mode = 0;
+const sum = a => a.reduce((x,y)=>x+y,0);
+const count = x => x.toLocaleString("zh-CN");
+const rate = (n,d,scale=100) => d ? scale*n/d : null;
+const fmt = (x,p=2,s="") => x === null ? "—" : x.toFixed(p)+s;
+const pct = x => fmt(x,2,"%");
+const groupName = i => occ[Math.floor(i/4)]+" · "+sizes[i%4];
+function sample(side,i) {
+  const current = data[$("sequence").value];
+  const source = current[$("s"+side).value], method = source[$("m"+side).value];
+  const [matched,ids] = method.cells[i], hits = source.hits[i], gt = sum(current.pairs[i]);
+  return {gt,hits,matched,ids,recall:rate(hits,gt),risk:rate(ids,matched,1000),
+          precision:i===0 ? rate(hits,hits+source.fp) : null,ap:source.ap,hota:method.hota,idf:method.idf};
+}
+function summary() {
+  const current = data[$("sequence").value], a = sample("a",0), b = sample("b",0);
+  $("coverage").textContent = count(current.frames)+" 帧  ·  "+count(a.gt)+" 次标注";
+  const metrics = [
+    ["检测召回率 ↑",x=>pct(x.recall)], ["检测精确率 ↑",x=>pct(x.precision)],
+    ["检测 AP50 ↑",x=>fmt(x.ap)], ["跟踪 HOTA ↑",x=>fmt(x.hota,4)],
+    ["跟踪 IDF1 ↑",x=>fmt(x.idf,4)], ["ID 切换次数 ↓",x=>count(x.ids)]
+  ];
+  $("kpis").innerHTML = metrics.map(([name,f]) =>
+    '<div class="kpi"><span>'+name+'</span><b><i>A</i>'+f(a)+'</b><strong><i>B</i>'+f(b)+'</strong></div>'
+  ).join("");
+}
+function display(x) {
+  if (mode === 0) return pct(x.recall);
+  if (mode === 1) return x.gt ? count(x.ids) : "—";
+  return fmt(x.risk);
+}
+function small(x) {
+  const n = mode === 0 ? x.gt : x.matched;
+  return x.gt > 0 && n < 30;
+}
+function matrix() {
+  tabs.forEach((tab,i)=>tab.setAttribute("aria-pressed",i===mode));
+  const order = [1,2,3,0];
+  let html = '<div class="axis side"><small>遮挡 / 高度</small></div>';
+  for(const c of order) html += '<div class="axis">'+sizes[c]+'<small>'+intervals[c]+'</small></div>';
+  for(const r of order) {
+    html += '<div class="axis side">'+(r ? occ[r] : "全部等级")+'</div>';
+    for(const c of order) {
+      const i = r*4+c, a = sample("a",i), b = sample("b",i);
+      const key = ["recall","ids","risk"][mode];
+      const comparable = a.gt && (mode===0 || (a.matched && b.matched)) && display(a)!==display(b);
+      const delta = comparable ? (a[key]-b[key])*(mode===0 ? 1 : -1) : 0;
+      const color = delta>0 ? " winA" : delta<0 ? " winB" : "";
+      const low = small(a)||small(b) ? " low" : "";
+      const title = groupName(i)+"，A "+display(a)+"，B "+display(b)+"，标注 "+a.gt+" 次";
+      html += '<button class="cell'+color+low+'" data-i="'+i+'" aria-label="'+title+'" title="'+title+
+        '" aria-pressed="'+(i===selected)+'"><b class="av">'+display(a)+'</b><strong class="bv">'+display(b)+'</strong></button>';
+    }
+  }
+  $("matrix").innerHTML = html;
+  $("help").textContent = ["召回率越高越好，分母为合格标注数。","切换次数越少越好，需同时查看匹配数和漏检。",
+    "每千次跟踪匹配中的 ID 切换次数，越低越好。"][mode] + "点击任一单元格查看样本量。";
+}
+function detail() {
+  const a = sample("a",selected), b = sample("b",selected);
+  $("detailName").textContent = groupName(selected);
+  $("sample").textContent = "合格车辆标注 "+count(a.gt)+" 次";
+  $("details").innerHTML = [
+    ["检测命中",x=>count(x.hits)],["检测召回率",x=>pct(x.recall)],
+    ["跟踪匹配",x=>count(x.matched)],["跟踪未匹配",x=>count(x.gt-x.matched)],
+    ["匹配召回率",x=>pct(rate(x.matched,x.gt))],["ID 切换次数",x=>count(x.ids)],
+    ["每千匹配切换次数",x=>fmt(x.risk)]
+  ].map(([label,f])=>'<tr><td>'+label+'</td><td>'+f(a)+'</td><td>'+f(b)+'</td></tr>').join("");
+  let note = "";
+  if(!a.gt) note = "该分组没有合格标注，无法比较。";
+  else if(!a.matched || !b.matched) note = "有方案未匹配任何车辆，零切换不能说明跟踪稳定。";
+  else if(Math.min(a.matched,b.matched)<30) note = "至少一组跟踪匹配不足 30 次，少数切换就可能使比率大幅波动。";
+  $("note").className = note ? "warn" : "";
+  $("note").textContent = note || "同一车辆在连续帧可多次计入。切换次数受匹配数量影响，建议同时查看每千匹配切换次数。";
+  const parts = data[$("sequence").value].pairs[selected];
+  const labels = ["两者都检出","仅分块检出","仅整图检出","两者都漏检"];
+  const colors = ["#30627f","#0a9986","#8863bd","#bdcbd5"];
+  const net = parts[1]-parts[2];
+  $("pairedName").textContent = groupName(selected)+(a.gt ? "　分块净变化 "+(net>0?"+":"")+net+" 次" : "　无标注");
+  $("pair").innerHTML = parts.map((n,i)=>'<i style="--key:'+colors[i]+';width:'+(rate(n,a.gt)||0)+'%"></i>').join("");
+  $("keys").innerHTML = parts.map((n,i)=>'<span class="pair-label" style="--key:'+colors[i]+'">'+labels[i]+'<b>'+count(n)+'</b></span>').join("");
+}
+function update() { summary(); matrix(); detail(); }
+function preset(track) {
+  $("sa").value = track ? "permatrack" : "tiled";
+  $("sb").value = track ? "permatrack" : "yolox";
+  $("ma").value = track ? "both" : "baseline";
+  $("mb").value = "baseline";
+  mode = track ? 2 : 0;
+  selected = 0;
+  update();
+}
+$("tiles").onclick = ()=>preset(false);
+$("track").onclick = ()=>preset(true);
+document.querySelectorAll("select").forEach(el=>el.onchange=update);
+tabs.forEach((tab,i)=>tab.onclick=()=>{mode=i; update();});
+$("matrix").onclick = event=>{
+  const cell = event.target.closest("[data-i]");
+  if (!cell) return;
+  selected = Number(cell.dataset.i);
+  $("matrix").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===cell));
+  detail();
+};
+preset(false);
+</script>
+</html>

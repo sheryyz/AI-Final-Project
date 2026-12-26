@@ -1,23 +1,31 @@
 # 项目续接记录
 
-更新于 2026-12-26。先阅读 [运行说明](../README.md) 和 [方法细节](METHOD.md)，再查看 `git status --short --branch`。本机如有 `knowledge/LOCAL.md`，其中记录本地交付位置和最近一次远端核验。换会话后依靠文件续接，不假定能读取旧聊天。
+更新于 2026-12-26。先阅读 [九段实验记录](VALIDATION.md)、[运行说明](../README.md) 和 [方法细节](METHOD.md)，再查看 `git status --short --branch`。本机如有 `knowledge/LOCAL.md`，其中记录本地交付位置和最近一次远端核验。换会话后依靠文件续接，不假定能读取旧聊天。
+
+## 当前进度
+
+- 用户选定的两项扩展均已完成。用原先的 YOLOX-S 模型重新跑齐 9 段共 2,981 张原图，整图、分块各一套预测，全部用 Intel Iris Xe 和 OpenVINO FP32。统一配置重跑包含早期 0002 和 0014。分组按当前帧遮挡 0、1、2 与标注框高 < 40、40 至不足 80、≥ 80 像素交叉，7,549 次有效观测。没有新增训练或调参。
+- 自检测主表在 [detection_val](../outputs/results/detection_val)、[yolox_val](../outputs/results/yolox_val)、[tiled_val](../outputs/results/tiled_val)，配对与分层在 [strata](../outputs/results/strata)，[交互页](../outputs/figures/validation.html) 可离线查看。分块召回率由 54.92% 到 75.63%，小型框净增加 1,165 次，部分遮挡小型框获益最大。严重遮挡小型框仅检出 27.04%。
+- 原版 C-TWiX 固定时，分块使九段 HOTA 从 49.8018 到 65.3007，但 IDSW 从 32 到 54。比较相同检测输入时，Gate + Adaptive 对整图 IDSW 为 32 → 33，对分块为 54 → 53。作者框上减少 31.25% 的结果不可外推到自检测或遮挡重连。
+- 运行 `.\run.ps1 -Mode replay` 从仓库预测快照重跑评测，或 `.\run.ps1 -Mode full -Device GPU -Curl -Jobs 12` 从图像开始。CPU 可去掉 `-Device GPU`。旧 `-Mode all` 专门保留给早期实验。GPU 依赖由 `.\scripts\setup.ps1 -IntelGpu` 安装。原始图像、权重和环境不入 Git，`outputs/predictions/` 只包含 18 个模型输出 NPZ 和 9 个元数据文件。
+- 已通过 37 项单元测试和 `python scripts/verify_outputs.py --full --inputs --videos`，核验 480 行检测分组、2,400 行跟踪分组、160 行配对数据、全部图像 CRC、两套检测缓存与原有 4 段视频。运行脚本前先 `. .\scripts\env.ps1`。
 
 ## 范围和决定
 
 - 课程为《人工智能原理与技术》，截图要求在 2027 年 1 月 10 日之前小组提交。选择课程第 1 题的第二个讨论方案，完成 KITTI 车辆检测 + 多目标跟踪，留给组员撰写报告与 PPT。选题笔记中的其余论文和轨迹预测不在当前范围。
-- 以 C-TWiX 为主，复现预训练推理及 KITTI Car 验证集评测。Gate 和 Adaptive 属于关联阶段的课程改动，分开和组合评估。未重新训练，未跑隐藏测试集。CPU 环境下，演示采用提前渲染的视频。
+- 以 C-TWiX 为主，复现预训练推理及 KITTI Car 验证集评测。Gate 和 Adaptive 属于关联阶段的课程改动，分开和组合评估。未重新训练，未跑隐藏测试集。跟踪运行在 CPU 上，演示采用提前渲染的视频。
 - 保持 Windows 项目自包含。原图、缓存、权重、本地环境和逐帧输出均留在项目目录下。Git 中保留源码、脚本、说明、结果 CSV、图表及两段带标注的演示。没有上传原始数据、权重或机器凭据的需要。
 
-## 已有证据
+## 历史记录 · 作者框复现和早期两段 CPU 演示
 
 1. 用作者 PermaTrack 框对 0002、0006、0007、0008、0010、0013、0014、0016、0018 共 2,981 帧执行五种配置。两轮跑出的跟踪精度和事件数一致。见 [汇总](../outputs/results/permatrack_val/summary.csv) 和 [逐序列](../outputs/results/permatrack_val/sequences.csv)。
 2. C-TWiX 原版 HOTA 89.2662，IDSW 16。两项改动组合 HOTA 89.2533，IDSW 11，Frag 始终 32。Adaptive 单独启用的 HOTA 最高，89.2825。组合改动的身份切换减少只来自 0002、0014。0014 同时出现 HOTA 下滑，需保留这一结果。
 3. [案例图](../outputs/figures/case_0002.png)跟随原标注车辆 14，在第 128–130 帧分别展示 11 → 16 → 11 和 11 → 11 → 11。使用的是 PermaTrack 框，不能和视频中 YOLOX-S 的编号对应。
 4. YOLOX-S 在 0002（233 帧）及 0014（106 帧）上执行整图和重叠分块，合计 339 张不同图像。两种输入均分别完成检测评价、五种跟踪配置和组合方法视频。目录名 `detection_序列号`、`yolox_val_序列号`、`tiled_val_序列号` 用于区分。检测结果和计时见 [README](../README.md)。分块先在 0002 上探索，在 0014 上原样沿用，这两段不代表整套验证集。
-5. 运行入口为 `run.ps1`。开发时先执行 `. .\scripts\env.ps1`。测试用 `.\run.ps1 -Mode test`，准备权重后共 19 项。核查 CSV 和本机四个视频用 `python scripts/verify_outputs.py --videos`。环境检查用 `python -m pip check`。
+5. 初版含 19 项测试，本轮新增 18 项。环境检查用 `python -m pip check`。
 6. 改动检测器后请重算缓存。改动关联时可以复用检测框。若研究新参数，请把实验放在 `training_minus_val` 并与当前表分开。已有表中 `tracking_fps` 只计跟踪，含检测的实际演示速度要单独记录。
 
-### 自检测结论
+### 初期两段自检测结论
 
 分块使 0002 召回率从 20.80% 提升到 37.50%，0014 从 52.31% 提升到 67.40%，但 0014 误报从 5 个上升到 30 个。两段在组合跟踪器下的 HOTA 都比整图高。换用 YOLOX-S 并未重现 PermaTrack 的 IDSW 改进。尤其 0014 整图中，C-TWiX 原版为 1 次，组合方法为 3 次。不可把跟踪改进和检测改进的效果相加。
 

@@ -1,0 +1,11 @@
+{
+  "sequence": "0013",
+  "frames": 340,
+  "model": "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063",
+  "backend": "GPU",
+  "version": "2026.5.1-23908-ab249a03430-releases/2026/5.1",
+  "opencv": "4.13.0",
+  "numpy": "2.3.3",
+  "yolox": "c60773ef2cfbe368dc0ae44f999635885422c71a1f6dbbfbcbf0bd042634e1b0",
+  "tiled": "2f716aa0020b577d6f5fc68874bc1a936be1d5c4f5892a79e308f9c3a6b1f9f4"
+}

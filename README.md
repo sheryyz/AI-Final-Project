@@ -2,9 +2,28 @@
 
 给定一段行车视频，先逐帧找出车辆，再为跨帧出现的同一辆车分配持续的编号。项目对应《人工智能原理与技术》第 1 题。采用 [TWiX 原论文](https://www.sciencedirect.com/science/article/pii/S0031320324009208) 的 C-TWiX 方法，复现 KITTI Car 验证集上的推理和评测，另接入 YOLOX-S 从原图检测。均使用公开预训练权重，Windows x64 CPU 可运行。
 
-[演示视频](outputs/demo/0002_tiled.mp4) · [指标总表](outputs/results/permatrack_val/summary.csv) · [逐序列结果](outputs/results/permatrack_val/sequences.csv) · [算法与评测口径](knowledge/METHOD.md) · [项目进度](knowledge/STATE.md)
+[九段实验分析](knowledge/VALIDATION.md) · [交互分析页](outputs/figures/validation.html) · [演示视频](outputs/demo/0002_tiled.mp4) · [算法与评测口径](knowledge/METHOD.md) · [项目进度](knowledge/STATE.md)
 
 ![KITTI 0002 分块检测跟踪预览，彩线表示最近观测的轨迹](outputs/demo/0002_tiled.jpg)
+
+## 九段完整验证
+
+将 2,981 张原图分别送入 YOLOX-S 整图和重叠分块检测器，每套预测框都接入 IoU、C-TWiX 原版、Gate、Adaptive 和组合方法。作者提供的 PermaTrack 预测框作为另一组参考输入。下方演示视频及两段 CPU 对照实验保留最初版本。
+
+固定 C-TWiX 原版，分块使 HOTA 从 49.80 升至 65.30。九段检测召回率全部提高，净新增的 1,563 次命中里，小型框贡献了 1,165 次。与此同时，分块的误报和换号次数都增加了。换成同样的分块输入，组合关联改动比原版少 1 次身份切换，HOTA 低 0.19 分。两类改动要分别评价。
+
+| 自检测输入 | 检测精确率 | 检测召回率 | 诊断 AP50 | 跟踪方法 | HOTA | IDF1 | IDSW |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| 整图 | 94.72% | 54.92% | 71.53 | C-TWiX | 49.80 | 62.82 | 32 |
+| 分块 | 95.32% | 75.63% | 84.59 | C-TWiX | 65.30 | 80.03 | 54 |
+| 整图 | 94.72% | 54.92% | 71.53 | Gate + Adaptive | 49.68 | 62.72 | 33 |
+| 分块 | 95.32% | 75.63% | 84.59 | Gate + Adaptive | 65.11 | 79.27 | 53 |
+
+[检测汇总](outputs/results/detection_val/summary.csv) · [整图跟踪](outputs/results/yolox_val/summary.csv) · [分块跟踪](outputs/results/tiled_val/summary.csv) · [交叉分组](outputs/results/strata)
+
+![按遮挡和框高分别比较召回及找回和丢失的观测](outputs/figures/full_recall.png)
+
+下载或解压仓库后，直接用浏览器打开 [validation.html](outputs/figures/validation.html) 即可离线切换序列、检测方式和跟踪器，查看分组样本数、召回率与身份切换。GitHub 网页默认展示 HTML 源文件。逐项说明见[完整验证记录](knowledge/VALIDATION.md)。
 
 ## 从哪里开始
 
@@ -12,23 +31,26 @@
 
 ```powershell
 .\scripts\setup.ps1
-.\run.ps1 -Mode tracking
+.\run.ps1 -Mode replay
 .\run.ps1 -Mode test
-.\run.ps1 -Mode demo
 ```
 
 | 命令选项 | 作用 |
 | --- | --- |
+| `replay` | 用仓库中冻结的 18 份 YOLOX-S 预测重跑九段的跟踪、评测、分层分析及图表。首次仍需获取标注和作者的跟踪权重及检测框。 |
+| `full` | 下载并核对 2,981 帧，从原图开始跑九段整图和分块检测，随后执行上述评测。默认 OpenCV CPU。 |
 | `tracking` | 准备作者权重、PermaTrack 框和标注，跑完整 9 段验证集、5 种跟踪配置及身份切换诊断。无需原图。 |
 | `demo` | 读取 KITTI 原图，比较 YOLOX-S 整图与分块，对两套检测各跑 5 种跟踪配置。将组合方法渲染成带框、编号和历史轨迹的视频。 |
-| `all` | 顺序运行上述两部分。 |
+| `all` | 保留早期用法，顺序运行 `tracking` 和 `demo`。九段自检测请用 `full`。 |
 | `test` | 运行单元测试。准备跟踪权重后可执行真实模型测试。 |
 
-- 本机已有环境和数据。用 `.\run.ps1 -Mode all -ReuseDetections` 复用已有检测框，重新跟踪和评测。改了检测器时去掉该参数。只看一段用 `.\run.ps1 -Mode demo -Sequences '0002'`。同名实验会更新对应输出。
+- 本次九段采用 Intel 核显。可先执行 `.\scripts\setup.ps1 -IntelGpu`，再执行 `.\run.ps1 -Mode full -Device GPU -Curl -Jobs 12`。CPU 路线不需要安装 OpenVINO。两条路线都用相同的模型、预处理、阈值及后处理。存在浮点误差，复核已发布数字优先用 `replay`。
+- 九段检测中断时可用 `-Mode full -Device GPU -ReuseDetections` 续跑，同一批缓存须来自同一个后端。改了检测器时去掉复用开关。重跑会更新同名输出，单独保留希望对比的实验。若 `replay` 检测到本地预测与仓库快照不同，会保留本地数据并停止。
+- 只看一段用 `.\run.ps1 -Mode demo -Sequences '0002'`。可用 `.\run.ps1 -Mode all -ReuseDetections` 复用早期两段独立的 CPU 缓存。
 - 默认演示序列为 `0002` 和 `0014`。下载脚本按需读取 KITTI ZIP 内的指定帧，校验大小和 CRC，中断后可重跑。网络限制下可选 `-Direct` 直连图像服务器，`-Jobs 12` 调整图像下载并发。首次在线安装可用 `.\scripts\setup.ps1 -IndexUrl https://pypi.tuna.tsinghua.edu.cn/simple`。
 - 解释器、依赖、缓存、原始数据和结果分别写入 `.tools/`、`.venv/`、`.cache/`、`data/`、`outputs/`。环境为 Python 3.12.10、PyTorch 2.6.0、OpenCV 4.13、TrackEval 1.3.0。直接运行 Python 模块前先执行 `. .\scripts\env.ps1`，只影响当前 PowerShell 进程。
-- 完整离线包附带 Python 安装包、依赖安装包、选定数据和权重。解压至短路径后运行 `.\scripts\setup.ps1 -Offline`，再执行 `.\run.ps1 -Mode all -ReuseDetections`。普通源码 ZIP 和 Git 仓库需先联网获取这些依赖。
-- 完成环境准备后执行 `. .\scripts\env.ps1` 和 `python scripts/verify_outputs.py`，交叉核对每个序列的帧数、指标和身份切换明细。完整演示生成后，加 `--videos` 可逐帧回读四段视频。
+- 九段离线包附带 Python 安装包、依赖安装包、九段原图、预测和权重。解压至短路径后运行 `.\scripts\setup.ps1 -Offline`，再执行 `.\run.ps1 -Mode replay`。普通源码 ZIP 和 Git 仓库需先联网获取依赖。
+- 执行 `. .\scripts\env.ps1` 和 `python scripts/verify_outputs.py --full` 校验全量表、分组分母、PR 曲线积分、身份切换及配对明细。有原图时可加 `--inputs` 核对 PNG 与缓存。有完整的两段 CPU 演示时可加 `--videos` 逐帧回读四段视频。
 
 ## 复现与两项关联改动
 
@@ -48,7 +70,7 @@
 
 ![0002 第 128 至 130 帧，原版与组合方法的编号变化](outputs/figures/case_0002.png)
 
-## 从图像开始检测
+## 早期两段 CPU 实验
 
 两种输入共用 YOLOX-S 及 0.50 置信度阈值。分块方案使每帧进入网络两次，保留较多远处车辆的像素。下表用相同的 Gate + Adaptive 跟踪器比较。检测 AP50 是本项目根据 KITTI Tracking 标注计算的诊断值，和 KITTI Object 排行榜 AP_R40 的口径不同。它没有参与上面的 9 段复现。
 

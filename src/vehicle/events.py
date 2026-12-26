@@ -49,8 +49,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", default="permatrack_val")
     args = parser.parse_args()
-    if not re.fullmatch(r"permatrack_val|(?:yolox|tiled)_val_[0-9]{4}", args.run):
-        parser.error("Expected permatrack_val, yolox_val_NNNN or tiled_val_NNNN")
+    if not re.fullmatch(r"permatrack_val|(?:yolox|tiled)_val(?:_[0-9]{4})?", args.run):
+        parser.error("Expected permatrack_val, yolox_val or tiled_val with optional sequence")
     folder = OUTPUT / "runs" / args.run
     results = OUTPUT / "results" / args.run
     with (results / "summary.csv").open() as f:

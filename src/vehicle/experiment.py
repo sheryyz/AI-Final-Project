@@ -60,7 +60,8 @@ def experiment(source, split, selected, methods):
         seqs = {k: v for k, v in seqs.items() if k in selected}
     tag = source + "_" + split + ("_" + "-".join(seqs) if selected else "")
     folder = OUTPUT / "runs" / tag
-    cache = {s: load_detections(source, s, n) for s, n in seqs.items()}
+    cache = {s: load_detections(source, s, n, full=split == "val" and not selected)
+             for s, n in seqs.items()}
     counts, times = {}, {}
     for variant in methods:
         # One untimed warm-up for library/weight loading; no state is reused.

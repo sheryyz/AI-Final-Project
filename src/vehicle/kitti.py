@@ -16,9 +16,11 @@ def lengths(split="val"):
     return {row[0]: int(row[3]) for row in rows}
 
 
-def load_detections(source, seq, count):
+def load_detections(source, seq, count, *, full=False):
     if source in ("yolox", "tiled"):
         directory = DATA / "detections"
+        if full:
+            directory = directory / "full"
         if source == "tiled":
             directory = directory / "tiled"
         with np.load(directory / f"{seq}.npz", allow_pickle=False) as z:

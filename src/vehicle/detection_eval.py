@@ -6,20 +6,30 @@ from .experiment import write_table
 from .kitti import DATA, OUTPUT, lengths, load_detections
 
 
-def annotations(seq, count):
+def annotations_with_attributes(seq, count):
+    """Keep every positive's occlusion and original height in the same GT order."""
     gt = [[[], [], []] for _ in range(count)]
+    attributes = [[] for _ in range(count)]
     for row in (DATA / "gt/label_02" / f"{seq}.txt").read_text().splitlines():
         t, _, cls, trunc, occ, _, *rest = row.split()
         if cls not in ("Car", "Van", "DontCare"):
             continue
+        frame = int(t)
+        coords = [float(x) for x in rest[:4]]
         if cls == "DontCare":
             group = 2
         elif cls == "Van" or float(trunc) > 0 or int(occ) > 2:
             group = 1
         else:
             group = 0
-        gt[int(t)][group].append([float(x) for x in rest[:4]])
-    return [[np.asarray(group).reshape(-1, 4) for group in entry] for entry in gt]
+            attributes[frame].append((int(occ), coords[3] - coords[1]))
+        gt[frame][group].append(coords)
+    boxes = [[np.asarray(group).reshape(-1, 4) for group in entry] for entry in gt]
+    return boxes, attributes
+
+
+def annotations(seq, count):
+    return annotations_with_attributes(seq, count)[0]
 
 
 def overlap(box, others, ioa=False):
@@ -31,28 +41,37 @@ def overlap(box, others, ioa=False):
     return intersection / np.maximum(denom, 1e-9)
 
 
-def evaluate_boxes(pred, gt, floor=0.10, operating=0.50):
-    """Greedy score-ordered 1:1 matches. Return interpolated AP and PR curve."""
+def match_boxes(pred, gt, floor=0.10):
+    """Match once per frame, without splitting candidates or GT into strata.
+
+    Returns scored events for PR and one aligned array per frame of matched
+    confidence for each positive GT (-inf if missed). FPs have no GT stratum.
+    """
     if len(pred) != len(gt):
         raise ValueError("Frame counts do not match")
-    total = sum(len(positive) for positive, _, _ in gt)
+    matched = [np.full(len(g[0]), -np.inf) for g in gt]
+    points = []
+    for t, boxes in enumerate(pred):
+        positive, ignored, regions = gt[t]
+        candidates = (row for row in boxes if float(row[4]) >= floor)
+        for box in sorted(candidates, key=lambda row: -float(row[4])):
+            sims = overlap(box, positive)
+            sims[np.isfinite(matched[t])] = -1
+            if len(sims) and sims.max() >= 0.5:
+                matched[t][sims.argmax()] = box[4]
+                points.append((float(box[4]), 1))
+            elif (box[3] - box[1] > 25 and not (overlap(box, ignored) >= 0.5).any()
+                  and not (overlap(box, regions, ioa=True) > 0.5).any()):
+                points.append((float(box[4]), 0))
+    return points, matched
+
+
+def summarize_matches(points, total, floor=0.10, operating=0.50):
+    """Rank all non-ignored events together, including across sequences."""
     if not total:
         raise ValueError("No eligible Car ground truth")
-    taken = [np.zeros(len(g[0]), dtype=bool) for g in gt]
-    candidates = sorted(((t, row) for t, frames in enumerate(pred) for row in frames
-                         if float(row[4]) >= floor), key=lambda pair: -float(pair[1][4]))
-    points = []
-    for t, box in candidates:
-        positive, ignored, regions = gt[t]
-        sims = overlap(box, positive)
-        sims[taken[t]] = -1
-        if len(sims) and sims.max() >= 0.5:
-            taken[t][sims.argmax()] = True
-            points.append((box[4], 1))
-        elif (box[3] - box[1] > 25 and not (overlap(box, ignored) >= 0.5).any()
-              and not (overlap(box, regions, ioa=True) > 0.5).any()):
-            points.append((box[4], 0))
-    conf, hits = np.asarray(points, dtype=float).reshape(-1, 2).T
+    ranked = sorted(points, key=lambda point: -point[0])
+    conf, hits = np.asarray(ranked, dtype=float).reshape(-1, 2).T
     # Collapse equal-score detections to a single operating point.
     end = np.flatnonzero(np.diff(conf, append=-1))
     recall = hits.cumsum()[end] / total
@@ -65,6 +84,12 @@ def evaluate_boxes(pred, gt, floor=0.10, operating=0.50):
                    threshold=operating, precision=round(100*tp/max(tp+fp, 1), 4),
                    recall=round(100*tp/total, 4), AP50=round(100*ap, 4))
     return metrics, list(zip(conf[end], precision, recall))
+
+
+def evaluate_boxes(pred, gt, floor=0.10, operating=0.50):
+    """Greedy score-ordered 1:1 matches. Return interpolated AP and PR curve."""
+    points, matched = match_boxes(pred, gt, floor)
+    return summarize_matches(points, sum(map(len, matched)), floor, operating)
 
 
 def main():

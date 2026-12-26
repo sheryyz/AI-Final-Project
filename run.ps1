@@ -1,8 +1,9 @@
 # Windows PowerShell. Run from this checkout with .\run.ps1 -Mode all
-param([ValidateSet('tracking','demo','all','test')][string]$Mode='tracking',
+param([ValidateSet('tracking','demo','all','full','replay','test')][string]$Mode='tracking',
+      [ValidateSet('CPU','GPU')][string]$Device='CPU',
       [ValidateSet('0002','0006','0007','0008','0010','0013','0014','0016','0018')]
       [string[]]$Sequences=@('0002','0014'),
-      [int]$Jobs=6, [switch]$Direct, [switch]$ReuseDetections)
+      [int]$Jobs=6, [switch]$Direct, [switch]$Curl, [switch]$ReuseDetections)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/scripts/env.ps1"
 if (!(Test-Path -LiteralPath "$ProjectRoot/.venv/Scripts/python.exe")) {
@@ -19,6 +20,29 @@ try {
         return
     }
     Invoke-ProjectPython scripts/fetch_tracking.py
+    if ($Mode -in @('full','replay')) {
+        if ($Mode -eq 'full') {
+            $options = @('--sequences','val','--jobs',"$Jobs")
+            if ($Direct) { $options += '--direct' }
+            if ($Curl) { $options += '--curl' }
+            Invoke-ProjectPython scripts/fetch_images.py @options
+            $options = @('--backend',$Device)
+            if ($ReuseDetections) { $options += '--reuse' }
+            Invoke-ProjectPython -m vehicle.full_detection @options
+        } else {
+            Invoke-ProjectPython -m vehicle.snapshot restore
+        }
+        foreach ($source in 'permatrack','yolox','tiled') {
+            Invoke-ProjectPython -m vehicle.experiment --source $source
+            Invoke-ProjectPython -m vehicle.events --run "${source}_val"
+        }
+        Invoke-ProjectPython -m vehicle.strata_detection
+        Invoke-ProjectPython -m vehicle.strata_tracking
+        Invoke-ProjectPython -m vehicle.validation_plots
+        Invoke-ProjectPython -m vehicle.explorer
+        Invoke-ProjectPython scripts/verify_outputs.py --full
+        return
+    }
     if ($Mode -in @('tracking','all')) {
         Invoke-ProjectPython -m vehicle.experiment
         Invoke-ProjectPython -m vehicle.events
@@ -26,6 +50,7 @@ try {
     if ($Mode -in @('demo','all')) {
         $options = @('--sequences') + $Sequences + @('--jobs',"$Jobs")
         if ($Direct) { $options += '--direct' }
+        if ($Curl) { $options += '--curl' }
         Invoke-ProjectPython scripts/fetch_images.py @options
         foreach ($seq in $Sequences) {
             foreach ($source in 'yolox','tiled') {

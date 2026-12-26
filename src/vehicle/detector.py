@@ -126,22 +126,36 @@ def decode(prediction: np.ndarray, ratio: float, shape: tuple[int, ...],
     return boxes[valid].astype(np.float32)
 
 
-def infer_view(net, frame):
+def prepare_view(frame):
     h, w = frame.shape[:2]
     ratio = _SIDE / max(h, w)
     padded = np.full((_SIDE, _SIDE, 3), 114, np.uint8)
     nh, nw = max(1, int(h * ratio)), max(1, int(w * ratio))
     padded[:nh, :nw] = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_LINEAR)
-    net.setInput(cv2.dnn.blobFromImage(padded, swapRB=True))
+    return cv2.dnn.blobFromImage(padded, swapRB=True), ratio
+
+
+def infer_view(net, frame):
+    blob, ratio = prepare_view(frame)
+    net.setInput(blob)
     return decode(net.forward(), ratio, frame.shape)
 
 
 def tile_pair(net, frame):
     """Enlarge distant cars in wide images. Reject artificial crop-edge boxes."""
     width = frame.shape[1]
-    tile = round(width * 0.58)
+    tile = tile_width(width)
     left = infer_view(net, frame[:, :tile])
     right = infer_view(net, frame[:, -tile:])
+    return merge_tiles(left, right, width)
+
+
+def tile_width(width):
+    return round(width * 0.58)
+
+
+def merge_tiles(left, right, width):
+    tile = tile_width(width)
     left = left[left[:, 2] < tile - 3]
     right = right[right[:, 0] > 2]
     right[:, (0, 2)] += width - tile
