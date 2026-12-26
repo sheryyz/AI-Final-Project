@@ -1,6 +1,7 @@
 # Windows x64, PowerShell 5.1+. Downloads and installs inside this checkout.
 [CmdletBinding()]
-param([string]$IndexUrl = "https://pypi.org/simple", [switch]$Offline, [switch]$IntelGpu)
+param([string]$IndexUrl = "https://pypi.org/simple", [switch]$Offline, [switch]$IntelGpu,
+      [switch]$Video)
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/env.ps1"
 $python = Join-Path $ProjectRoot '.tools/py312/tools/python.exe'
@@ -29,6 +30,7 @@ New-Item -ItemType Directory -Force -Path $wheels | Out-Null
 $flags = @('--index-url', $IndexUrl)
 if ($Offline) { $flags = @('--no-index') }
 if ($IntelGpu) { $flags += @('-r', "$ProjectRoot/requirements-intel.txt") }
+if ($Video) { $flags += @('-r', "$ProjectRoot/requirements-video.txt") }
 & $exe -m pip install --only-binary=:all: --find-links $wheels @flags -r "$ProjectRoot/requirements.txt"
 if ($LASTEXITCODE) { throw 'Dependency installation failed' }
 & $exe -m pip check

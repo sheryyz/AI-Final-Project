@@ -29,5 +29,9 @@ outputs/demo/*
 !outputs/demo/0002_tiled.mp4
 !outputs/demo/0014_tiled.jpg
 !outputs/demo/0014_tiled.mp4
+!outputs/demo/0008_comparison.mp4
+!outputs/demo/defense_comparison.mp4
+!outputs/demo/defense_comparison.jpg
+!outputs/demo/comparison_frames.csv
 /车辆检测与跟踪论文调研.md
 /knowledge/LOCAL.md

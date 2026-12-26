@@ -2,9 +2,15 @@
 
 给定一段行车视频，先逐帧找出车辆，再为跨帧出现的同一辆车分配持续的编号。项目对应《人工智能原理与技术》第 1 题。采用 [TWiX 原论文](https://www.sciencedirect.com/science/article/pii/S0031320324009208) 的 C-TWiX 方法，复现 KITTI Car 验证集上的推理和评测，另接入 YOLOX-S 从原图检测。均使用公开预训练权重，Windows x64 CPU 可运行。
 
-[九段实验分析](knowledge/VALIDATION.md) · [交互分析页](outputs/figures/validation.html) · [演示视频](outputs/demo/0002_tiled.mp4) · [算法与评测口径](knowledge/METHOD.md) · [项目进度](knowledge/STATE.md)
+[九段实验分析](knowledge/VALIDATION.md) · [交互分析页](outputs/figures/validation.html) · [算法与评测口径](knowledge/METHOD.md) · [项目进度](knowledge/STATE.md)
 
-![KITTI 0002 分块检测跟踪预览，彩线表示最近观测的轨迹](outputs/demo/0002_tiled.jpg)
+## 同屏对比视频
+
+**[43 秒答辩版](outputs/demo/defense_comparison.mp4)** · [39 秒原速完整序列](outputs/demo/0008_comparison.mp4) · [讲解时间点和重建步骤](knowledge/VIDEO.md) · [逐帧记录](outputs/demo/comparison_frames.csv)
+
+两版均为 1080p 无声 MP4。建议下载后全屏播放。答辩版第 5 秒开始放大远处的两辆车，第 15 秒观察部分遮挡的银色车。第 23 秒起固定检测输入，比较两种跟踪方法。**第 32 秒暂停**，左侧红车的编号从 12 变成 16，右侧始终保持 13。第 35 秒回到九段汇总。
+
+[![序列 0008 的两辆远车，左侧虚线表示漏检，右侧实线显示检测框与分数](outputs/demo/defense_comparison.jpg)](outputs/demo/defense_comparison.mp4)
 
 ## 九段完整验证
 
@@ -41,6 +47,7 @@
 | `full` | 下载并核对 2,981 帧，从原图开始跑九段整图和分块检测，随后执行上述评测。默认 OpenCV CPU。 |
 | `tracking` | 准备作者权重、PermaTrack 框和标注，跑完整 9 段验证集、5 种跟踪配置及身份切换诊断。无需原图。 |
 | `demo` | 读取 KITTI 原图，比较 YOLOX-S 整图与分块，对两套检测各跑 5 种跟踪配置。将组合方法渲染成带框、编号和历史轨迹的视频。 |
+| `video` | 从九段实验结果和 0007、0008 原图生成并校验两段同屏视频。先用 `.\scripts\setup.ps1 -Video` 安装编码器，详见[视频说明](knowledge/VIDEO.md)。 |
 | `all` | 保留早期用法，顺序运行 `tracking` 和 `demo`。九段自检测请用 `full`。 |
 | `test` | 运行单元测试。准备跟踪权重后可执行真实模型测试。 |
 
@@ -96,7 +103,8 @@
 | [outputs/results](outputs/results) | 汇总指标、逐段指标、逐次事件和检测曲线原始数据 |
 | [outputs/figures](outputs/figures) | 消融对照、身份切换案例、检测精度召回率曲线 |
 | `outputs/runs/<实验>/<方法>/data/` | 重新运行后生成的逐帧 KITTI 轨迹文本 |
-| `outputs/demo/` | 整图和分块视频及预览图。仓库收录两段分块演示，整图对照可本地重建。 |
+| [comparison.py](src/vehicle/comparison.py) 与 [comparison_data.py](src/vehicle/comparison_data.py) | 同帧对齐、按标注查找检测与编号、放大和视频编码 |
+| [outputs/demo](outputs/demo) | 答辩版、0008 原速同屏版、逐帧记录、预览图和早期 0002、0014 分块演示 |
 
 ## 来源与使用范围
 

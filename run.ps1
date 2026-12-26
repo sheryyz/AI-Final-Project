@@ -1,5 +1,5 @@
 # Windows PowerShell. Run from this checkout with .\run.ps1 -Mode all
-param([ValidateSet('tracking','demo','all','full','replay','test')][string]$Mode='tracking',
+param([ValidateSet('tracking','demo','all','full','replay','test','video')][string]$Mode='tracking',
       [ValidateSet('CPU','GPU')][string]$Device='CPU',
       [ValidateSet('0002','0006','0007','0008','0010','0013','0014','0016','0018')]
       [string[]]$Sequences=@('0002','0014'),
@@ -17,6 +17,11 @@ Push-Location $ProjectRoot
 try {
     if ($Mode -eq 'test') {
         Invoke-ProjectPython -m unittest discover -s tests -v
+        return
+    }
+    if ($Mode -eq 'video') {
+        Invoke-ProjectPython -m vehicle.comparison
+        Invoke-ProjectPython scripts/verify_comparison.py
         return
     }
     Invoke-ProjectPython scripts/fetch_tracking.py

@@ -1,0 +1,66 @@
+sequence,frame,gt_ids,comparison,original,modified
+0008,132,13 8,detection,0,1
+0008,133,13 8,detection,0,2
+0008,134,13 8,detection,0,2
+0008,135,13 8,detection,0,2
+0008,136,13 8,detection,0,2
+0008,137,13 8,detection,0,2
+0008,138,13 8,detection,0,2
+0008,139,13 8,detection,0,2
+0008,140,13 8,detection,0,2
+0008,141,13 8,detection,0,2
+0008,142,13 8,detection,0,2
+0008,143,13 8,detection,0,1
+0008,144,13 8,detection,0,2
+0008,145,13 8,detection,0,2
+0008,146,13 8,detection,0,2
+0008,147,13 8,detection,0,2
+0008,148,13 8,detection,0,2
+0008,149,13 8,detection,0,2
+0008,150,13 8,detection,0,2
+0008,151,13 8,detection,0,2
+0008,152,13 8,detection,0,2
+0008,153,13 8,detection,0,2
+0008,154,13 8,detection,0,2
+0008,155,13 8,detection,0,2
+0008,156,13 8,detection,0,2
+0008,157,13 8,detection,0,2
+0007,762,59,detection,0,1
+0007,763,59,detection,0,1
+0007,764,59,detection,0,1
+0007,765,59,detection,0,1
+0007,766,59,detection,0,1
+0007,767,59,detection,0,1
+0007,768,59,detection,0,1
+0007,769,59,detection,0,1
+0007,770,59,detection,0,1
+0007,771,59,detection,0,1
+0007,772,59,detection,0,1
+0007,773,59,detection,0,1
+0007,774,59,detection,0,1
+0007,775,59,detection,0,1
+0007,119,10,tracking,12,13
+0007,120,10,tracking,12,13
+0007,121,10,tracking,12,13
+0007,122,10,tracking,12,13
+0007,123,10,tracking,12,13
+0007,124,10,tracking,12,13
+0007,125,10,tracking,12,13
+0007,126,10,tracking,12,13
+0007,127,10,tracking,12,13
+0007,128,10,tracking,12,13
+0007,129,10,tracking,12,13
+0007,130,10,tracking,12,13
+0007,131,10,tracking,12,13
+0007,132,10,tracking,12,13
+0007,133,10,tracking,12,13
+0007,134,10,tracking,12,13
+0007,135,10,tracking,12,13
+0007,136,10,tracking,12,13
+0007,137,10,tracking,12,13
+0007,138,10,tracking,12,13
+0007,139,10,tracking,12,13
+0007,140,10,tracking,12,13
+0007,141,10,tracking,12,13
+0007,142,10,tracking,16,13
+0007,143,10,tracking,16,13
